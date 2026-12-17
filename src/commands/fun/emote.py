@@ -8,7 +8,6 @@ class Command:
         self.bot = bot
         self.name = "emote"
         self.description = "Execute emotes by name or number in a loop"
-        self.permissions = ['emote']
         self.cooldown = 0
         self.active_loops = {}
 
