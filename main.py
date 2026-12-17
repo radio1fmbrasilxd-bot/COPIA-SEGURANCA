@@ -22,7 +22,7 @@ class Bot(BaseBot):
     async def on_whisper(self, user: User, message: str) -> None:
         await handle_whisper(self, user, message)
 
-    async def on_user_join(self, user: User) -> None:
+    async def on_user_join(self, user: User, pos: Position) -> None:
         await handle_join(self, user)
 
     async def on_user_leave(self, user: User) -> None:
