@@ -29,7 +29,7 @@ class Command:
                 await self.bot.highrise.send_emote(emote_id, user_id)
 
                 elapsed = asyncio.get_running_loop().time() - start_time
-                wait_time = max(duration - elapsed - 0.71, 0)
+                wait_time = max(duration - elapsed - 0.72, 0)
 
                 await asyncio.sleep(wait_time)
 
