@@ -1,10 +1,10 @@
 class config:
     # Basic configuration: If you are unsure how to obtain the Bot ID, simply start the bot and it will be logged in the console.
     prefix = '/'
-    botID = 'change-me'
-    botName = 'change-me'
-    ownerName = 'change-me'
-    roomName = 'change-me'
+    botID = '645bd4f34c387117bbcb8dfb'
+    botName = 'XD_bot_'
+    ownerName = 'XD_yago'
+    roomName = 'Cafe público'
     coordinates = {
         'x': 8.5,
         'y': 0.6000,
@@ -37,12 +37,12 @@ class messages:
 
 class permissions:
     # You can add as many IDs as you want, for example: ['id1', 'id2'].
-    owners = ['55bb64735531104341039ca8']
-    moderators = ['55bb64735531104341039ca8']
+    owners = ['XD_yago']
+    moderators = ['XD_yago']
 
 
 class authorization:
     # To obtain your token, visit https://highrise.game/ and log in. Then, go to the settings and create a new bot. Accept the terms and generate a token.
     # To obtain your room ID, go to the game and navigate to the top right corner where the player list is displayed. Click on "Share this room" and copy the ID.
-    room = 'change-me'
-    token = 'change-me'
+    room = '69aad361af7b031a986b00eb'
+    token = '8bea31ff5b718b051073fa2ed92fa68bb9e9fe00ae447eefed6760ad52fa6c21'
