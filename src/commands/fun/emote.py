@@ -1,50 +1,90 @@
-import random
+import asyncio
 import json
 from highrise import User
-from config.config import config
 
 
 class Command:
     def __init__(self, bot):
         self.bot = bot
         self.name = "emote"
-        self.description = "Perform a random emote on a specific player or all players in the room"
+        self.description = "Execute emotes by name or number in a loop"
         self.permissions = ['emote']
-        self.cooldown = 5
+        self.cooldown = 0
+        self.active_loops = {}
+
+    async def stop_loop(self, user_id):
+        task = self.active_loops.pop(user_id, None)
+
+        if task and not task.done():
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+
+    async def emote_loop(self, user_id, emote_id, duration):
+        try:
+            while True:
+                await self.bot.highrise.send_emote(emote_id, user_id)
+                await asyncio.sleep(duration)
+        except asyncio.CancelledError:
+            pass
+        finally:
+            if self.active_loops.get(user_id) is asyncio.current_task():
+                self.active_loops.pop(user_id, None)
 
     async def execute(self, user: User, args: list, message: str):
-        prefix = config.prefix
-        emotes_file = 'config/json/emotes.json'
-        with open(emotes_file) as f:
+        if not args:
+            return
+
+        command = args[0].lower()
+
+        if command == "stop":
+            await self.stop_loop(user.id)
+            await self.bot.highrise.send_whisper(
+                user.id, "Emote loop stopped."
+            )
+            return
+
+        emotes_file = "config/json/emotes.json"
+
+        with open(emotes_file, "r", encoding="utf-8") as f:
             emotes = json.load(f)
 
-        if len(args) > 0:
-            response = await self.bot.highrise.get_room_users()
-            users = [content[0] for content in response.content]
+        selected_emote = None
 
-            if args[0] == 'all':
-                for target_user in users:
-                    target_user_id = target_user.id
-                    emote_name = random.choice(emotes)
-                    await self.bot.highrise.send_emote(emote_name, target_user_id)
-                return
+        if command.isdigit():
+            index = int(command) - 1
 
-            target_username = args[0].lower()
-            if not target_username:
-                target_username = 'Hr.BotHelper'.lower()
-            elif target_username.startswith('@'):
-                target_username = target_username[1:]
-
-            target_user = next(
-                (user for user in users if user.username.lower() == target_username.lower()), None)
-            if not target_user:
-                await self.bot.highrise.send_whisper(user.id, f"User '{target_username}' not found in the room.")
-                return
-
-            target_user_id = target_user.id
+            if 0 <= index < len(emotes):
+                selected_emote = emotes[index]
         else:
-            target_username = user.username.lower()
-            target_user_id = user.id
+            selected_emote = next(
+                (
+                    emote for emote in emotes
+                    if emote["name"].lower() == command
+                ),
+                None
+            )
 
-        emote_name = random.choice(emotes)
-        await self.bot.highrise.send_emote(emote_name, target_user_id)
+        if selected_emote is None:
+            await self.bot.highrise.send_whisper(
+                user.id, "Emote not found. Check the name or number."
+            )
+            return
+
+        emote_id = selected_emote["id"]
+        duration = float(selected_emote["duration"])
+
+        await self.stop_loop(user.id)
+
+        task = asyncio.create_task(
+            self.emote_loop(user.id, emote_id, duration)
+        )
+
+        self.active_loops[user.id] = task
+
+        await self.bot.highrise.send_whisper(
+            user.id,
+            f"Emote {selected_emote['name']} started!"
+        )
