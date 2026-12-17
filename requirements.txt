@@ -1,1 +1,1 @@
-highrise-bot-sdk==23.1.0b10
+highrise-bot-sdk==25.1.0
