@@ -1,19 +1,8 @@
 {
     "permissions": [
         {
-            "user_id": "change-me",
-            "username": "change-me",
-            "permissions": [
-                "emote",
-                "teleport",
-                "print",
-                "say",
-                "walk"
-            ]
-        },
-        {
-            "user_id": "change-me",
-            "username": "change-me",
+            "user_id": "XD_yago",
+            "username": "XD_yago",
             "permissions": [
                 "emote",
                 "teleport",
