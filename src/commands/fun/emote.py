@@ -24,8 +24,15 @@ class Command:
     async def emote_loop(self, user_id, emote_id, duration):
         try:
             while True:
+                start_time = asyncio.get_running_loop().time()
+
                 await self.bot.highrise.send_emote(emote_id, user_id)
-                await asyncio.sleep(duration)
+
+                elapsed = asyncio.get_running_loop().time() - start_time
+                wait_time = max(duration - elapsed - 0.25, 0)
+
+                await asyncio.sleep(wait_time)
+
         except asyncio.CancelledError:
             pass
         finally:
