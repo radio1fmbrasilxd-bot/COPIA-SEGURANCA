@@ -8,6 +8,12 @@ bot_process = subprocess.Popen([sys.executable, "main.py"])
 
 class HealthHandler(BaseHTTPRequestHandler):
     def do_GET(self):
+        self.check_health()
+
+    def do_HEAD(self):
+        self.check_health()
+
+    def check_health(self):
         if self.path == "/health" and bot_process.poll() is None:
             self.send_response(200)
             self.end_headers()
