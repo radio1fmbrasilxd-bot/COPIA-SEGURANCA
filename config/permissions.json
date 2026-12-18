@@ -8,8 +8,7 @@
                 "teleport",
                 "print",
                 "say",
-                "walk",
-                "radio_admin"
+                "walk"
             ]
         }
     ]
