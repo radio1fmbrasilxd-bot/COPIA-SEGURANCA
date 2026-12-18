@@ -1,4 +1,5 @@
 from highrise import User
+from src.youtube import search_music
 
 
 class Command:
@@ -15,19 +16,46 @@ class Command:
         if not args:
             await self.bot.highrise.send_whisper(
                 user.id,
-                "Use /play seguido do nome da música."
+                "Use /play seguido do nome ou link da música."
             )
             return
 
-        song = " ".join(args).strip()
+        query = " ".join(args).strip()
         queue = self.bot.radio_queue
 
-        user_requests = sum(
+        if sum(
             1 for item in queue
             if item["user_id"] == user.id
-        )
+        ) >= 2:
+            await self.bot.highrise.send_whisper(
+                user.id,
+                "Você já tem 2 músicas na fila."
+            )
+            return
 
-        if user_requests >= 2:
+        try:
+            music = await search_music(query)
+
+        except ValueError as e:
+            await self.bot.highrise.send_whisper(
+                user.id,
+                f"❌ {e}"
+            )
+            return
+
+        except Exception as e:
+            print(f"Erro na pesquisa do YouTube: {type(e).__name__}")
+
+            await self.bot.highrise.send_whisper(
+                user.id,
+                "❌ Pesquisa indisponível. Tente novamente mais tarde."
+            )
+            return
+
+        if sum(
+            1 for item in queue
+            if item["user_id"] == user.id
+        ) >= 2:
             await self.bot.highrise.send_whisper(
                 user.id,
                 "Você já tem 2 músicas na fila."
@@ -35,7 +63,7 @@ class Command:
             return
 
         if any(
-            item["song"].casefold() == song.casefold()
+            item.get("video_id") == music["id"]
             for item in queue
         ):
             await self.bot.highrise.send_whisper(
@@ -45,12 +73,20 @@ class Command:
             return
 
         queue.append({
-            "song": song,
+            "song": music["title"],
+            "video_id": music["id"],
+            "duration": music["duration"],
+            "url": music["url"],
             "user_id": user.id,
             "username": user.username
         })
 
+        minutes, seconds = divmod(music["duration"], 60)
+
         await self.bot.highrise.send_whisper(
             user.id,
-            f"🎵 Música adicionada! Posição: {len(queue)}."
+            f"🎵 <#DDA0DD>MÚSICA ADICIONADA!\n"
+            f"<#FFFFFF>{music['title'][:60]}\n"
+            f"<#FFD700>Duração: {minutes}:{seconds:02d}\n"
+            f"<#00FFFF>Posição na fila: {len(queue)}"
         )
