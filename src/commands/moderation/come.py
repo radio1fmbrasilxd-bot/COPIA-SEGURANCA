@@ -1,29 +1,60 @@
-from highrise import User, Position
-from config.config import messages, permissions
+from highrise.models import User, Position
+
+
+OWNER_ID = "634dc0002878f7dc55944959"
 
 
 class Command:
     def __init__(self, bot):
         self.bot = bot
-        self.name = "come"
-        self.description = "Teleport a player to a specific position"
-        self.aliases = ['walk']
-        self.cooldown = 5
+        self.name = "seguir"
+        self.description = "Seguir um jogador"
+        self.cooldown = 2
 
     async def execute(self, user: User, args: list, message: str):
-        if user.id not in permissions.owners:
-            return await self.bot.highrise.send_whisper(user.id, f"This command is owner only command")
-        else:
-            response = await self.bot.highrise.get_room_users()
-            your_pos = None
-            for content in response.content:
-                if content[0].id == user.id:
-                    if isinstance(content[1], Position):
-                        your_pos = content[1]
-                        break
-            if not your_pos:
-                await self.bot.highrise.send_whisper(user.id, f"{messages.invalidPosition}")
+        if user.id != OWNER_ID:
+            return
+
+        target_name = (
+            args[0].lstrip("@").lower()
+            if args else user.username.lower()
+        )
+
+        response = await self.bot.highrise.get_room_users()
+
+        for target, position in response.content:
+            if target.username.lower() != target_name:
+                continue
+
+            if target.id == getattr(self.bot, "bot_user_id", None):
                 return
 
-            await self.bot.highrise.chat(f"@{user.username} I'm coming ..")
-            await self.bot.highrise.walk_to(your_pos)
+            if not isinstance(position, Position):
+                await self.bot.highrise.send_whisper(
+                    user.id,
+                    "O jogador precisa estar em pé."
+                )
+                return
+
+            self.bot.follow_user_id = target.id
+            self.bot.last_follow_move = 0
+
+            await self.bot.highrise.walk_to(
+                Position(
+                    position.x + 1.0,
+                    position.y,
+                    position.z,
+                    position.facing
+                )
+            )
+
+            await self.bot.highrise.send_whisper(
+                user.id,
+                f"🤖 Agora estou seguindo @{target.username}!"
+            )
+            return
+
+        await self.bot.highrise.send_whisper(
+            user.id,
+            "Jogador não encontrado na sala."
+        )
