@@ -1,5 +1,6 @@
 import asyncio
 from src.radio import play_music
+from src.audio import get_audio_source
 
 
 async def radio_player(bot):
@@ -14,11 +15,22 @@ async def radio_player(bot):
         bot.radio_current = music
 
         try:
-            audio_source = music.get("audio_source")
+            audio_query = music.get(
+                "audio_query",
+                music["song"]
+            )
+
+            print(
+                f"[RADIO] Pesquisando: {audio_query}",
+                flush=True
+            )
+
+            audio_source = await get_audio_source(
+                audio_query
+            )
 
             if not audio_source:
-                print("[RADIO] Fonte de áudio indisponível.")
-                continue
+                raise ValueError("Áudio indisponível.")
 
             await bot.highrise.chat(
                 f"🎵 <#DDA0DD>TOCANDO AGORA\n"
@@ -32,13 +44,24 @@ async def radio_player(bot):
             )
 
             if not success:
-                print("[RADIO] Falha na reprodução.")
+                raise ValueError("Falha na reprodução.")
 
         except asyncio.CancelledError:
             raise
 
         except Exception as e:
-            print(f"[RADIO] Erro: {type(e).__name__}")
+            print(
+                f"[RADIO] Erro: {e}",
+                flush=True
+            )
+
+            try:
+                await bot.highrise.send_whisper(
+                    music["user_id"],
+                    "❌ Não foi possível reproduzir sua música."
+                )
+            except Exception:
+                pass
 
         finally:
             bot.radio_current = None
