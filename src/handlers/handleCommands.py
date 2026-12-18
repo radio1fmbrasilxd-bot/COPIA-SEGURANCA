@@ -3,6 +3,7 @@ import os
 import json
 import time
 from highrise import User
+from config.config import config
 
 
 def get_user_permissions(user: User):
@@ -10,7 +11,7 @@ def get_user_permissions(user: User):
         data = json.load(f)
 
     for permission in data["permissions"]:
-        if permission["username"] == user.username:
+        if permission.get("user_id") == user.id:
             return permission["permissions"]
 
     return []
@@ -58,38 +59,50 @@ class CommandHandler:
         if not parts:
             return
 
-        command = self.commands.get("emote")
+        if message.strip().startswith(config.prefix):
+            command_name = parts[0][len(config.prefix):].lower()
+            command = self.commands.get(command_name)
+            args = parts[1:]
+        else:
+            command_name = "emote"
+            command = self.commands.get("emote")
+            args = parts
 
         if not command:
             return
 
-        user_permissions = get_user_permissions(user)
-
         if hasattr(command, "permissions"):
+            user_permissions = get_user_permissions(user)
+
             if not all(p in user_permissions for p in command.permissions):
                 await self.bot.highrise.send_whisper(
                     user.id,
-                    "You don't have permissions to use this command."
+                    "Você não tem permissão para usar este comando."
                 )
                 return
 
         if message.strip().lower() != "stop":
-            cooldown = command.cooldown
+            cooldown = getattr(command, "cooldown", 0)
             user_id = user.id
+            cooldown_key = command.name
 
-            if "emote" in self.cooldowns and user_id in self.cooldowns["emote"]:
-                remaining_time = self.cooldowns["emote"][user_id] - time.time()
+            if cooldown_key not in self.cooldowns:
+                self.cooldowns[cooldown_key] = {}
 
-                if remaining_time > 0:
-                    await self.bot.highrise.send_whisper(
-                        user_id,
-                        f"emote is on cooldown. Try again in {int(remaining_time)} seconds."
-                    )
-                    return
+            remaining_time = (
+                self.cooldowns[cooldown_key].get(user_id, 0)
+                - time.time()
+            )
 
-            if "emote" not in self.cooldowns:
-                self.cooldowns["emote"] = {}
+            if remaining_time > 0:
+                await self.bot.highrise.send_whisper(
+                    user.id,
+                    f"Aguarde {int(remaining_time) + 1} segundos."
+                )
+                return
 
-            self.cooldowns["emote"][user_id] = time.time() + cooldown
+            self.cooldowns[cooldown_key][user_id] = (
+                time.time() + cooldown
+            )
 
-        await command.execute(user, parts, message)
+        await command.execute(user, args, message)
