@@ -1,6 +1,5 @@
 import os
 import sys
-import shutil
 import subprocess
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from datetime import datetime
@@ -9,46 +8,6 @@ from datetime import datetime
 def log(message):
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     print(f"[{now}] {message}", flush=True)
-
-
-# Verificar ferramentas disponíveis
-def check_tool(name, command, version_arg):
-    path = shutil.which(command)
-
-    if not path:
-        log(f"{name} não encontrado no servidor.")
-        return
-
-    log(f"{name} encontrado: {path}")
-
-    try:
-        result = subprocess.run(
-            [path, version_arg],
-            capture_output=True,
-            text=True,
-            timeout=10
-        )
-
-        output = result.stdout.strip() or result.stderr.strip()
-
-        if result.returncode == 0 and output:
-            log(f"{name}: {output.splitlines()[0]}")
-        else:
-            log(f"Não foi possível verificar a versão de {name}.")
-
-    except Exception as e:
-        log(f"Erro ao verificar {name}: {type(e).__name__}")
-
-
-log("========== VERIFICANDO FERRAMENTAS ==========")
-
-check_tool("FFmpeg", "ffmpeg", "-version")
-check_tool("Node.js", "node", "--version")
-check_tool("Deno", "deno", "--version")
-check_tool("Bun", "bun", "--version")
-check_tool("Java", "java", "-version")
-
-log("========== VERIFICAÇÃO CONCLUÍDA ==========")
 
 
 log("Starting Highrise bot process...")
