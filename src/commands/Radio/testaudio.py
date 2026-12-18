@@ -40,7 +40,7 @@ class Command:
                 "🎵 <#00FF00>Áudio encontrado! Testando..."
             )
 
-            success = await play_music(audio_source, 15)
+            success = await play_music(audio_source, 60)
 
             if success:
                 await self.bot.highrise.chat(
