@@ -19,18 +19,20 @@ class Command:
         if not args:
             await self.bot.highrise.send_whisper(
                 user.id,
-                "Use /testaudio seguido do link do vídeo."
+                "Use /testaudio seguido do nome ou link da música."
             )
             return
 
         self.running = True
 
         try:
+            query = " ".join(args)
+
             await self.bot.highrise.chat(
                 "📻 <#FFD700>Localizando áudio..."
             )
 
-            audio_source = await get_audio_source(args[0])
+            audio_source = await get_audio_source(query)
 
             print("[RADIO] Áudio localizado!", flush=True)
 
