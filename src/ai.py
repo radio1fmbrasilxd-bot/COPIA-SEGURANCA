@@ -42,5 +42,5 @@ async def ask_gemini(message: str) -> str:
 
     except Exception as e:
         print(f"Erro no Gemini: {e}")
-        return "Ops! Minha cabeça deu uma pequena travada. 😂"
+        return "Ops! Minha cabeça deu uma pequena travada.😂"
       
