@@ -1,7 +1,5 @@
-import asyncio
 from highrise.models import SessionMetadata, Position
 from config.config import config, loggers
-from src.radio_player import radio_player
 
 
 async def on_start(bot, session_metadata: SessionMetadata) -> None:
@@ -28,17 +26,5 @@ async def on_start(bot, session_metadata: SessionMetadata) -> None:
             coords['facing']
         )
     )
-
-    radio_task = getattr(bot, "radio_task", None)
-
-    if radio_task is None or radio_task.done():
-        bot.radio_task = asyncio.create_task(
-            radio_player(bot)
-        )
-
-        print(
-            "[RADIO] Reprodução automática ativada!",
-            flush=True
-        )
 
     print(f"{config.botName} is now ready.")
