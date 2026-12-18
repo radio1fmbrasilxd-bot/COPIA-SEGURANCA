@@ -1,14 +1,15 @@
 {
     "permissions": [
         {
-            "user_id": "XD_yago",
+            "user_id": "634dc0002878f7dc55944959",
             "username": "XD_yago",
             "permissions": [
                 "emote",
                 "teleport",
                 "print",
                 "say",
-                "walk"
+                "walk",
+                "radio_admin"
             ]
         }
     ]
