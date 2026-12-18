@@ -11,6 +11,9 @@ class Command:
         self.cooldown = 0
         self.active_loops = {}
 
+        if not hasattr(self.bot, "emote_adjustments"):
+            self.bot.emote_adjustments = {}
+
     async def stop_loop(self, user_id):
         task = self.active_loops.pop(user_id, None)
 
@@ -29,7 +32,14 @@ class Command:
                 await self.bot.highrise.send_emote(emote_id, user_id)
 
                 elapsed = asyncio.get_running_loop().time() - start_time
-                wait_time = max(duration - elapsed, 0.10)
+
+                adjustment = self.bot.emote_adjustments.get(
+                    emote_id, 0.0
+                )
+
+                wait_time = max(
+                    duration + adjustment - elapsed, 0.10
+                )
 
                 await asyncio.sleep(wait_time)
 
