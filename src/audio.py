@@ -6,11 +6,14 @@ def find_audio(url):
     options = {
         "format": "bestaudio/best",
         "quiet": True,
-        "no_warnings": True,
+        "no_warnings": False,
         "noplaylist": True,
         "skip_download": True,
         "socket_timeout": 15,
-        "retries": 1
+        "retries": 1,
+        "js_runtimes": {
+            "node": {}
+        }
     }
 
     with yt_dlp.YoutubeDL(options) as ydl:
