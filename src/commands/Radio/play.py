@@ -26,10 +26,10 @@ class Command:
         if sum(
             1 for item in queue
             if item["user_id"] == user.id
-        ) >= 2:
+        ) >= 3:
             await self.bot.highrise.send_whisper(
                 user.id,
-                "Você já tem 2 músicas na fila."
+                "Você já tem 3 músicas na fila."
             )
             return
 
@@ -55,10 +55,10 @@ class Command:
         if sum(
             1 for item in queue
             if item["user_id"] == user.id
-        ) >= 2:
+        ) >= 3:
             await self.bot.highrise.send_whisper(
                 user.id,
-                "Você já tem 2 músicas na fila."
+                "Você já tem 3 músicas na fila."
             )
             return
 
