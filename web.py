@@ -11,30 +11,44 @@ def log(message):
     print(f"[{now}] {message}", flush=True)
 
 
-# Verificar FFmpeg
-ffmpeg_path = shutil.which("ffmpeg")
+# Verificar ferramentas disponíveis
+def check_tool(name, command, version_arg):
+    path = shutil.which(command)
 
-if ffmpeg_path:
-    log(f"FFmpeg encontrado: {ffmpeg_path}")
+    if not path:
+        log(f"{name} não encontrado no servidor.")
+        return
+
+    log(f"{name} encontrado: {path}")
 
     try:
         result = subprocess.run(
-            [ffmpeg_path, "-version"],
+            [path, version_arg],
             capture_output=True,
             text=True,
             timeout=10
         )
 
-        if result.returncode == 0 and result.stdout:
-            log(result.stdout.splitlines()[0])
+        output = result.stdout.strip() or result.stderr.strip()
+
+        if result.returncode == 0 and output:
+            log(f"{name}: {output.splitlines()[0]}")
         else:
-            log("Não foi possível verificar a versão do FFmpeg.")
+            log(f"Não foi possível verificar a versão de {name}.")
 
     except Exception as e:
-        log(f"Erro ao verificar FFmpeg: {type(e).__name__}")
+        log(f"Erro ao verificar {name}: {type(e).__name__}")
 
-else:
-    log("FFmpeg não encontrado no servidor.")
+
+log("========== VERIFICANDO FERRAMENTAS ==========")
+
+check_tool("FFmpeg", "ffmpeg", "-version")
+check_tool("Node.js", "node", "--version")
+check_tool("Deno", "deno", "--version")
+check_tool("Bun", "bun", "--version")
+check_tool("Java", "java", "-version")
+
+log("========== VERIFICAÇÃO CONCLUÍDA ==========")
 
 
 log("Starting Highrise bot process...")
