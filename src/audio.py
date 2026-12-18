@@ -2,7 +2,15 @@ import asyncio
 import yt_dlp
 
 
-def find_audio(url):
+def find_audio(query):
+    query = query.strip()
+
+    if not query:
+        raise ValueError("Informe uma música.")
+
+    if not query.startswith(("https://", "http://")):
+        query = f"scsearch1:{query}"
+
     options = {
         "format": "bestaudio/best",
         "quiet": True,
@@ -18,20 +26,40 @@ def find_audio(url):
 
     with yt_dlp.YoutubeDL(options) as ydl:
         info = ydl.extract_info(
-            url,
+            query,
             download=False
         )
+
+        if not info:
+            raise ValueError("Música não encontrada.")
+
+        if "entries" in info:
+            entries = [
+                item for item in info["entries"]
+                if item is not None
+            ]
+
+            if not entries:
+                raise ValueError("Música não encontrada.")
+
+            info = entries[0]
 
         audio_url = info.get("url")
 
         if not audio_url:
             raise ValueError("Áudio indisponível.")
 
+        print(
+            f"[RADIO] Música encontrada: "
+            f"{info.get('title', 'Desconhecida')}",
+            flush=True
+        )
+
         return audio_url
 
 
-async def get_audio_source(url):
+async def get_audio_source(query):
     return await asyncio.to_thread(
         find_audio,
-        url
+        query
     )
