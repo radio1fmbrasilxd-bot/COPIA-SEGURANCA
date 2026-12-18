@@ -20,17 +20,17 @@ class Command:
             )
             return
 
-        await self.bot.highrise.chat(
-            "🎵 <#DDA0DD>PRÓXIMAS MÚSICAS"
-        )
+        lines = ["🎵 <#DDA0DD>PRÓXIMAS MÚSICAS"]
 
         for index, item in enumerate(queue[:3], start=1):
-            await self.bot.highrise.chat(
-                f"<#FFD700>{index}. <#FFFFFF>{item['song'][:60]}\n"
+            lines.append(
+                f"<#FFD700>{index}. <#FFFFFF>{item['song'][:30]}\n"
                 f"<#DDA0DD>Pedido: @{item['username']}"
             )
 
         if len(queue) > 3:
-            await self.bot.highrise.chat(
-                f"🎶 + {len(queue) - 3} músicas na fila."
+            lines.append(
+                f"<#FFFFFF>🎶 + {len(queue) - 3} músicas na fila."
             )
+
+        await self.bot.highrise.chat("\n".join(lines))
