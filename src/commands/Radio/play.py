@@ -103,6 +103,7 @@ class Command:
             "video_id": music["id"],
             "duration": music["duration"],
             "url": music["url"],
+            "audio_query": music["title"],
             "user_id": user.id,
             "username": user.username
         })
