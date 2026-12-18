@@ -1,5 +1,6 @@
 import os
 import sys
+import shutil
 import subprocess
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from datetime import datetime
@@ -8,6 +9,32 @@ from datetime import datetime
 def log(message):
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     print(f"[{now}] {message}", flush=True)
+
+
+# Verificar FFmpeg
+ffmpeg_path = shutil.which("ffmpeg")
+
+if ffmpeg_path:
+    log(f"FFmpeg encontrado: {ffmpeg_path}")
+
+    try:
+        result = subprocess.run(
+            [ffmpeg_path, "-version"],
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+
+        if result.returncode == 0 and result.stdout:
+            log(result.stdout.splitlines()[0])
+        else:
+            log("Não foi possível verificar a versão do FFmpeg.")
+
+    except Exception as e:
+        log(f"Erro ao verificar FFmpeg: {type(e).__name__}")
+
+else:
+    log("FFmpeg não encontrado no servidor.")
 
 
 log("Starting Highrise bot process...")
