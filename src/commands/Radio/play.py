@@ -1,5 +1,7 @@
 from highrise import User
 from src.youtube import search_music
+from urllib.error import HTTPError
+import json
 
 
 class Command:
@@ -40,6 +42,30 @@ class Command:
             await self.bot.highrise.send_whisper(
                 user.id,
                 f"❌ {e}"
+            )
+            return
+
+        except HTTPError as e:
+            print(f"YouTube HTTP Error: {e.code}")
+
+            try:
+                details = json.loads(e.read().decode("utf-8"))
+                error = details.get("error", {})
+
+                print(f"YouTube status: {error.get('status')}")
+
+                for item in error.get("errors", []):
+                    print(f"YouTube motivo: {item.get('reason')}")
+
+                for item in error.get("details", []):
+                    print(f"YouTube detalhe: {item.get('reason')}")
+
+            except Exception:
+                print("Não foi possível ler os detalhes do erro.")
+
+            await self.bot.highrise.send_whisper(
+                user.id,
+                f"❌ Erro na pesquisa: {e.code}"
             )
             return
 
