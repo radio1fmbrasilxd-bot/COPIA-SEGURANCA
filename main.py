@@ -21,7 +21,10 @@ class Bot(BaseBot):
     async def on_start(
         self, session_metadata: SessionMetadata
     ) -> None:
-        print("Bot de IA conectado ao Highrise!")
+        print("Lyra_XD conectada ao Highrise!")
+        print(f"Bot ID: {session_metadata.user_id}")
+        print(f"Conexão ID: {session_metadata.connection_id}")
+        print(f"Rate Limits: {session_metadata.rate_limits}")
 
     async def on_chat(
         self, user: User, message: str
