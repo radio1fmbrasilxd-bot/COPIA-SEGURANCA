@@ -41,6 +41,25 @@ class Bot(BaseBot):
         print(f"Conexão ID: {session_metadata.connection_id}", flush=True)
         print(f"Rate Limits: {session_metadata.rate_limits}", flush=True)
 
+        coords = config.coordinates
+
+        try:
+            print("[POSICAO] Movendo Lyra...", flush=True)
+
+            await self.highrise.walk_to(
+                Position(
+                    coords["x"],
+                    coords["y"],
+                    coords["z"],
+                    coords["facing"]
+                )
+            )
+
+            print("[POSICAO] Comando de movimento concluído!", flush=True)
+
+        except Exception as e:
+            print(f"[POSICAO] Erro: {e}", flush=True)
+
     async def on_chat(
         self, user: User, message: str
     ) -> None:
