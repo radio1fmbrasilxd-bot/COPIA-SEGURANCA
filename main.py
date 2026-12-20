@@ -14,7 +14,7 @@ from highrise.models import (
     SessionMetadata,
     User
 )
-from config.config import authorization
+from config.config import authorization, config
 
 
 logging.basicConfig(
