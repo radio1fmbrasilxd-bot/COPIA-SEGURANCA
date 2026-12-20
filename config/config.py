@@ -4,6 +4,13 @@ import os
 class config:
     ownerName = "XD_yago"
 
+    coordinates = {
+        "x": 13.5,
+        "y": 0.0,
+        "z": 9.0100002288818,
+        "facing": "FrontRight"
+    }
+
     interaction_distance = 6.0
     approach_delay = 5
     greeting_cooldown = 300
@@ -23,5 +30,5 @@ class config:
 
 
 class authorization:
-    room = os.environ.get("HIG HRISE_ROOM_ID".replace(" ", ""))
+    room = os.environ.get("HIGHRISE_ROOM_ID")
     token = os.environ.get("HIGHRISE_BOT_TOKEN")
