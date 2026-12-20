@@ -44,9 +44,10 @@ class Bot(BaseBot):
         coords = config.coordinates
 
         try:
-            print("[POSICAO] Movendo Lyra...", flush=True)
+            print("[POSICAO] Teletransportando Lyra...", flush=True)
 
-            await self.highrise.walk_to(
+            await self.highrise.teleport(
+                session_metadata.user_id,
                 Position(
                     coords["x"],
                     coords["y"],
@@ -55,11 +56,10 @@ class Bot(BaseBot):
                 )
             )
 
-            print("[POSICAO] Comando de movimento concluído!", flush=True)
+            print("[POSICAO] Lyra teletransportada!", flush=True)
 
         except Exception as e:
             print(f"[POSICAO] Erro: {e}", flush=True)
-
     async def on_chat(
         self, user: User, message: str
     ) -> None:
