@@ -5,10 +5,10 @@ class config:
     ownerName = "XD_yago"
 
     coordinates = {
-        "x": 13.5,
+        "x": 11.0,
         "y": 0.0,
-        "z": 9.0100002288818,
-        "facing": "FrontRight"
+        "z": 9.5,
+        "facing": "FrontLeft"
     }
 
     interaction_distance = 6.0
