@@ -159,3 +159,43 @@ def ask_google(model, messages):
         raise RuntimeError("Resposta vazia do Google")
 
     return answer
+
+def ask_cloudflare(model, messages):
+
+    token = os.environ.get("CLOUDFLARE_API_TOKEN")
+    account = os.environ.get("CLOUDFLARE_ACCOUNT_ID")
+
+    if not token or not account:
+        raise RuntimeError("Cloudflare nao configurada")
+
+    url = (
+        "https://api.cloudflare.com/client/v4"
+        f"/accounts/{account}/ai/run/{model}"
+    )
+
+    data = {
+        "messages": messages,
+        "max_tokens": 512,
+        "temperature": 0.7
+    }
+
+    result = request_json(
+        url,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json"
+        },
+        data=data
+    )
+
+    if not result.get("success"):
+        raise RuntimeError(
+            f"Erro Cloudflare: {result.get('errors')}"
+        )
+
+    answer = result.get("result", {}).get("response", "")
+
+    if not isinstance(answer, str) or not answer.strip():
+        raise RuntimeError("Resposta vazia da Cloudflare")
+
+    return answer.strip()
