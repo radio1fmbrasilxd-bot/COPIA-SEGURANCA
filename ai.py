@@ -92,3 +92,61 @@ if __name__ == "__main__":
 
     except Exception as e:
         print(f"Erro Google: {e}", flush=True)
+
+def ask_google(model, messages):
+
+    key = os.environ.get("GEMINI_API_KEY")
+
+    if not key:
+        raise RuntimeError("GEMINI_API_KEY ausente")
+
+    url = (
+        "https://generativelanguage.googleapis.com"
+        f"/v1beta/models/{model}:generateContent"
+    )
+
+    contents = []
+
+    for message in messages:
+
+        role = message["role"]
+
+        contents.append({
+            "role": (
+                "model" if role == "assistant"
+                else "user"
+            ),
+            "parts": [
+                {"text": message["content"]}
+            ]
+        })
+
+    data = {
+        "contents": contents,
+        "generationConfig": {
+            "temperature": 0.7,
+            "maxOutputTokens": 512
+        }
+    }
+
+    result = request_json(
+        url,
+        headers={
+            "x-goog-api-key": key,
+            "Content-Type": "application/json"
+        },
+        data=data
+    )
+
+    parts = result["candidates"][0]["content"]["parts"]
+
+    answer = "".join(
+        part.get("text", "")
+        for part in parts
+        if not part.get("thought", False)
+    ).strip()
+
+    if not answer:
+        raise RuntimeError("Resposta vazia do Google")
+
+    return answer
