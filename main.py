@@ -8,6 +8,11 @@ from ai import ask_cloudflare
 def test_models():
 
     models = [
+        "@cf/qwen/qwen3-30b-a3b-fp8",
+        "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
+        "@cf/meta/llama-3.2-3b-instruct",
+        "@cf/meta/llama-3.2-1b-instruct",
+        "@cf/openai/gpt-oss-20b",
         "@cf/meta/llama-3.1-8b-instruct"
     ]
 
