@@ -1,35 +1,19 @@
 import os
 import json
 import urllib.request
+import urllib.error
 
 
-GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
-
-GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-
-GROQ_MODEL = "openai/gpt-oss-120b"
-
-
-def ask_groq(messages):
-
-    if not GROQ_API_KEY:
-        raise RuntimeError("GROQ_API_KEY nao configurada")
-
-    data = {
-        "model": GROQ_MODEL,
-        "messages": messages,
-        "temperature": 0.7,
-        "max_completion_tokens": 512
-    }
+def request_json(url, headers=None, data=None):
 
     request = urllib.request.Request(
-        GROQ_URL,
-        data=json.dumps(data).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {GROQ_API_KEY}",
-            "Content-Type": "application/json"
-        },
-        method="POST"
+        url,
+        headers=headers or {},
+        data=(
+            json.dumps(data).encode("utf-8")
+            if data is not None else None
+        ),
+        method="POST" if data is not None else "GET"
     )
 
     with urllib.request.urlopen(
@@ -37,8 +21,74 @@ def ask_groq(messages):
         timeout=20
     ) as response:
 
-        result = json.loads(
+        return json.loads(
             response.read().decode("utf-8")
         )
 
-    return result["choices"][0]["message"]["content"].strip()
+
+def list_google_models():
+
+    key = os.environ.get("GEMINI_API_KEY")
+
+    if not key:
+        raise RuntimeError("GEMINI_API_KEY ausente")
+
+    url = (
+        "https://generativelanguage.googleapis.com"
+        "/v1beta/models?pageSize=100"
+    )
+
+    models = []
+
+    while url:
+
+        result = request_json(
+            url,
+            headers={"x-goog-api-key": key}
+        )
+
+        for model in result.get("models", []):
+
+            name = model.get("name", "")
+
+            if "generateContent" in model.get(
+                "supportedGenerationMethods", []
+            ):
+                models.append(name)
+
+        token = result.get("nextPageToken")
+
+        if token:
+            from urllib.parse import urlencode
+
+            url = (
+                "https://generativelanguage.googleapis.com"
+                "/v1beta/models?"
+                + urlencode({
+                    "pageSize": 100,
+                    "pageToken": token
+                })
+            )
+        else:
+            url = None
+
+    return models
+
+
+def ask_groq(messages):
+
+    raise RuntimeError(
+        "Groq temporariamente desativado"
+    )
+
+
+if __name__ == "__main__":
+
+    try:
+        print("Consultando modelos Google...")
+
+        for model in list_google_models():
+            print(model)
+
+    except Exception as e:
+        print(f"Erro Google: {e}", flush=True)
