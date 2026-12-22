@@ -18,7 +18,7 @@ def request_json(url, headers=None, data=None):
 
     with urllib.request.urlopen(
         request,
-        timeout=20
+        timeout=60
     ) as response:
 
         return json.loads(
