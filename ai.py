@@ -125,7 +125,7 @@ def ask_google(model, messages):
         "contents": contents,
         "generationConfig": {
             "temperature": 0.7,
-            "maxOutputTokens": 512
+            "maxOutputTokens": 2048
         }
     }
 
@@ -147,6 +147,15 @@ def ask_google(model, messages):
     ).strip()
 
     if not answer:
+        candidate = result["candidates"][0]
+
+        print(
+            f"Modelo: {model}\n"
+            f"Motivo: {candidate.get('finishReason')}\n"
+            f"Tokens: {result.get('usageMetadata')}",
+            flush=True
+        )
+
         raise RuntimeError("Resposta vazia do Google")
 
     return answer
