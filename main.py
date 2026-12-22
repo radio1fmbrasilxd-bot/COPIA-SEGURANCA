@@ -2,15 +2,13 @@ import os
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
-from ai import ask_google
+from ai import ask_cloudflare
 
 
 def test_models():
 
     models = [
-        "gemma-4-31b-it",
-        "gemma-4-26b-a4b-it",
-        "gemini-3.1-flash-lite"
+        "@cf/meta/llama-3.1-8b-instruct"
     ]
 
     for model in models:
@@ -18,7 +16,7 @@ def test_models():
         print(f"Testando: {model}", flush=True)
 
         try:
-            answer = ask_google(
+            answer = ask_cloudflare(
                 model,
                 [
                     {
@@ -39,7 +37,7 @@ def test_models():
 
             print(f"FALHA: {model} - {e}", flush=True)
 
-    print("Testes Google concluidos.", flush=True)
+    print("Testes Cloudflare concluidos.", flush=True)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -52,8 +50,7 @@ class Handler(BaseHTTPRequestHandler):
 
             self.send_response(200)
             self.send_header(
-                "Content-Type",
-                "text/plain; charset=utf-8"
+                "Content-Type", "text/plain; charset=utf-8"
             )
             self.end_headers()
             self.wfile.write(b"Lyra AI Online")
