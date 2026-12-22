@@ -2,23 +2,44 @@ import os
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
-from ai import list_google_models
+from ai import ask_google
 
 
-def check_models():
+def test_models():
 
-    try:
-        print("Consultando modelos Google...", flush=True)
+    models = [
+        "gemma-4-31b-it",
+        "gemma-4-26b-a4b-it",
+        "gemini-3.1-flash-lite"
+    ]
 
-        models = list_google_models()
+    for model in models:
 
-        for model in models:
-            print(f"Modelo: {model}", flush=True)
+        print(f"Testando: {model}", flush=True)
 
-        print("Consulta concluida.", flush=True)
+        try:
+            answer = ask_google(
+                model,
+                [
+                    {
+                        "role": "user",
+                        "content": (
+                            "Voce se chama Lyra. "
+                            "Apresente-se em portugues "
+                            "usando ate 15 palavras."
+                        )
+                    }
+                ]
+            )
 
-    except Exception as e:
-        print(f"Erro Google: {e}", flush=True)
+            print(f"SUCESSO: {model}", flush=True)
+            print(f"Resposta: {answer}", flush=True)
+
+        except Exception as e:
+
+            print(f"FALHA: {model} - {e}", flush=True)
+
+    print("Testes Google concluidos.", flush=True)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -62,7 +83,7 @@ server = ThreadingHTTPServer(
 print(f"Lyra AI iniciada na porta {port}", flush=True)
 
 threading.Thread(
-    target=check_models,
+    target=test_models,
     daemon=True
 ).start()
 
