@@ -1,5 +1,6 @@
 import asyncio
 import math
+import random
 
 from highrise.models import Position
 
@@ -9,12 +10,14 @@ class Hunter:
     def __init__(self, bot):
         self.bot = bot
         self.positions = {}
+        self.names = {}
         self.task = None
         self.target_id = None
         self.capture_distance = 2.0
 
     def update(self, user, position):
         self.positions[user.id] = position
+        self.names[user.id] = user.username
 
     async def sync(self):
         response = await self.bot.highrise.get_room_users()
@@ -24,11 +27,14 @@ class Hunter:
             for user, position in response.content
         }
 
-    async def start(self, user_id):
+        self.names = {
+            user.id: user.username
+            for user, position in response.content
+        }
+
+    async def start(self, user_id=None):
 
         await self.stop()
-
-        self.target_id = user_id
 
         self.task = asyncio.create_task(
             self.chase()
@@ -50,9 +56,10 @@ class Hunter:
 
     async def chase(self):
 
+        captured = set()
+
         try:
 
-            # Tempo para o jogador fugir
             await asyncio.sleep(5)
 
             clock = asyncio.get_running_loop()
@@ -60,7 +67,7 @@ class Hunter:
             last_send = 0
             last_destination = None
 
-            while self.target_id:
+            while True:
 
                 now = clock.time()
 
@@ -68,17 +75,30 @@ class Hunter:
                     await self.sync()
                     next_sync = clock.time() + 2
 
-                target = self.positions.get(
-                    self.target_id
-                )
+                candidates = [
+                    user_id
+                    for user_id, position in self.positions.items()
+                    if user_id != self.bot.bot_id
+                    and user_id not in captured
+                    and isinstance(position, Position)
+                ]
+
+                if not candidates:
+                    self.target_id = None
+                    await asyncio.sleep(1)
+                    continue
+
+                if self.target_id not in candidates:
+
+                    self.target_id = random.choice(candidates)
+                    last_destination = None
+                    last_send = 0
+
+                target = self.positions[self.target_id]
 
                 hunter = self.positions.get(
                     self.bot.bot_id
                 )
-
-                if not isinstance(target, Position):
-                    await asyncio.sleep(0.5)
-                    continue
 
                 if isinstance(hunter, Position):
 
@@ -89,11 +109,20 @@ class Hunter:
 
                     if distance <= self.capture_distance:
 
-                        await self.bot.highrise.chat(
-                            "👹 PEGUEI VOCÊ!"
+                        name = self.names.get(
+                            self.target_id, "Jogador"
                         )
 
-                        return
+                        captured.add(self.target_id)
+
+                        await self.bot.highrise.chat(
+                            f"👹 PEGUEI @{name}!"
+                        )
+
+                        self.target_id = None
+
+                        await asyncio.sleep(1)
+                        continue
 
                 destination = (
                     target.x,
@@ -105,6 +134,7 @@ class Hunter:
                     destination != last_destination
                     or now - last_send >= 2
                 ):
+
                     await self.bot.highrise.walk_to(target)
 
                     last_destination = destination
