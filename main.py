@@ -39,10 +39,10 @@ class Bot(BaseBot):
         if text == "/cacar":
 
             await self.highrise.chat(
-                "👹 Você tem 5 segundos para fugir!"
+                "👹 Vocês têm 5 segundos para fugir!"
             )
 
-            await self.hunter.start(user.id)
+            await self.hunter.start()
 
         elif text == "/parar":
 
@@ -63,9 +63,10 @@ class Bot(BaseBot):
     async def on_user_leave(self, user):
 
         self.hunter.positions.pop(user.id, None)
+        self.hunter.names.pop(user.id, None)
 
         if self.hunter.target_id == user.id:
-            await self.hunter.stop()
+            self.hunter.target_id = None
 
 
 if __name__ == "__main__":
